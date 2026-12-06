@@ -1,0 +1,50 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Library Dashboard</title>
+    <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+
+    <header class="navbar">
+        <div class="logo">BookShelf</div>
+        <span class="status" id="status">Connecting...</span>
+    </header>
+
+    <main class="container">
+
+        <section class="hero">
+            <p class="eyebrow">YOUR DIGITAL LIBRARY</p>
+            <h1>Discover Popular Books</h1>
+            <p>Explore the books readers are borrowing the most.</p>
+        </section>
+
+        <section class="section-heading">
+            <div>
+                <h2>Popular Books</h2>
+                <p>Books ranked by borrowing activity</p>
+            </div>
+
+            <button id="refreshBtn">↻ Refresh</button>
+        </section>
+
+        <div id="loading" class="message">
+            Loading books...
+        </div>
+
+        <div id="error" class="error hidden"></div>
+
+        <section id="booksContainer" class="books-grid"></section>
+
+        <footer>
+            Powered by Supabase Edge Functions
+        </footer>
+
+    </main>
+
+    <script type="module" src="/script.js"></script>
+</body>
+</html>

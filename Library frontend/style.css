@@ -1,0 +1,79 @@
+* {
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: #f4f4f4;
+    color: #222;
+}
+
+.navbar {
+    background: white;
+    padding: 18px 8%;
+    display: flex;
+    justify-content: space-between;
+}
+
+.container {
+    width: 85%;
+    margin: 30px auto;
+}
+
+.hero {
+    background: white;
+    padding: 25px;
+    margin-bottom: 25px;
+}
+
+.section-heading {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 20px;
+}
+
+.books-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 15px;
+}
+
+.book-card {
+    background: white;
+    padding: 20px;
+    width: 250px;
+    border: 1px solid #ddd;
+}
+
+.book-icon {
+    margin-bottom: 10px;
+}
+
+.author {
+    margin: 8px 0;
+    color: #666;
+}
+
+button {
+    padding: 8px 15px;
+    cursor: pointer;
+}
+
+.borrow-count {
+    color: green;
+}
+
+.message, footer {
+    margin-top: 20px;
+    text-align: center;
+}
+
+.hidden {
+    display: none;
+}
+
+.error {
+    color: red;
+    margin: 15px 0;
+}
