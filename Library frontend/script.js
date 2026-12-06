@@ -1,90 +1,113 @@
 
 const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL;
-
-const SUPABASE_PUBLISHABLE_KEY =
-    import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY;
+const SUPABASE_KEY = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY;
 
 const FUNCTION_NAME = "super-responder";
 
+const HEADERS = {
+    apikey: SUPABASE_KEY,
+    Authorization: `Bearer ${SUPABASE_KEY}`,
+    "Content-Type": "application/json"
+};
+
 const API_URL = `${SUPABASE_URL}/functions/v1/${FUNCTION_NAME}`;
 
-// DOM elements
-const booksContainer = document.getElementById("booksContainer");
-const loading = document.getElementById("loading");
-const errorBox = document.getElementById("error");
+// Fixed: borrow_count removed because it is not a books column
+const BOOKS_URL = `${SUPABASE_URL}/rest/v1/books?select=id,title,author,isbn,published_year,copies_total`;
+
+const popularContainer = document.getElementById("popularContainer");
+const allBooksContainer = document.getElementById("allBooksContainer");
+const popularLoading = document.getElementById("popularLoading");
+const allLoading = document.getElementById("allLoading");
+const popularError = document.getElementById("popularError");
+const allError = document.getElementById("allError");
 const status = document.getElementById("status");
 const refreshBtn = document.getElementById("refreshBtn");
 
-// Check environment variables
-if (!SUPABASE_URL || !SUPABASE_PUBLISHABLE_KEY) {
-    throw new Error(
-        "Missing Supabase environment variables. Check your .env file."
-    );
+if (!SUPABASE_URL || !SUPABASE_KEY) {
+    throw new Error("Supabase configuration missing. Check your .env file.");
 }
 
-// Fetch books from Supabase Edge Function
-async function fetchBooks() {
-    loading.classList.remove("hidden");
-    errorBox.classList.add("hidden");
-    booksContainer.replaceChildren();
-
-    refreshBtn.disabled = true;
-    status.textContent = "Connecting...";
+// Fetch all books
+async function fetchAllBooks() {
+    allError.classList.add("hidden");
+    allLoading.classList.remove("hidden");
+    allBooksContainer.replaceChildren();
 
     try {
-        const response = await fetch(API_URL, {
-            method: "GET",
-            headers: {
-                "apikey": SUPABASE_PUBLISHABLE_KEY,
-                "Content-Type": "application/json"
-            }
+        const response = await fetch(BOOKS_URL, {
+            headers: HEADERS
         });
 
         const result = await response.json();
 
         if (!response.ok) {
             throw new Error(
-                result.message ||
-                result.error ||
-                `Request failed: HTTP ${response.status}`
+                result.message || result.details || result.hint ||
+                `Books API failed: ${response.status}`
             );
         }
 
-        if (!result.success) {
-            throw new Error(result.error || "Unable to fetch books");
+        if (!Array.isArray(result)) {
+            throw new Error("Invalid books response");
         }
 
-        if (!Array.isArray(result.data)) {
-            throw new Error("Invalid API response format");
-        }
-
-        renderBooks(result.data);
-
-        status.textContent = "● Connected";
+        renderBooks(result, allBooksContainer, false);
 
     } catch (error) {
-        console.error("API Error:", error);
-
-        status.textContent = "● Connection failed";
-        errorBox.textContent = error.message;
-        errorBox.classList.remove("hidden");
+        console.error("All Books Error:", error);
+        allError.textContent = error.message;
+        allError.classList.remove("hidden");
 
     } finally {
-        loading.classList.add("hidden");
-        refreshBtn.disabled = false;
+        allLoading.classList.add("hidden");
     }
 }
 
-// Render books
-function renderBooks(books) {
-    booksContainer.replaceChildren();
+// Fetch popular books
+async function fetchPopularBooks() {
+    popularError.classList.add("hidden");
+    popularLoading.classList.remove("hidden");
+    popularContainer.replaceChildren();
+
+    try {
+        const response = await fetch(API_URL, {
+            method: "GET",
+            headers: HEADERS
+        });
+
+        const result = await response.json();
+
+        if (!response.ok) {
+            throw new Error(result.error || `HTTP ${response.status}`);
+        }
+
+        if (!result.success || !Array.isArray(result.data)) {
+            throw new Error(result.error || "Invalid function response");
+        }
+
+        renderBooks(result.data.slice(0, 3), popularContainer, true);
+
+    } catch (error) {
+        console.error("Popular Books Error:", error);
+        popularError.textContent = error.message;
+        popularError.classList.remove("hidden");
+
+    } finally {
+        popularLoading.classList.add("hidden");
+    }
+}
+
+// Render book cards
+function renderBooks(books, container, showBorrows = false) {
+    container.replaceChildren();
 
     if (books.length === 0) {
-        booksContainer.textContent = "No books found.";
+        container.textContent = "No books found.";
         return;
     }
 
-    books.forEach((book) => {
+    books.forEach(book => {
         const card = document.createElement("article");
         card.className = "book-card";
 
@@ -93,28 +116,57 @@ function renderBooks(books) {
         icon.textContent = "📖";
 
         const title = document.createElement("h3");
-        title.textContent = book.title || "Untitled Book";
+        title.textContent = book.title || "Untitled";
 
         const author = document.createElement("p");
         author.className = "author";
         author.textContent = `By ${book.author || "Unknown Author"}`;
 
-        const count = document.createElement("span");
-        count.className = "borrow-count";
+        card.append(icon, title, author);
 
-        const borrowCount = Number(book.borrow_count);
+        if (book.published_year !== undefined) {
+            const year = document.createElement("p");
+            year.textContent = `Published: ${book.published_year ?? "N/A"}`;
+            card.appendChild(year);
+        }
 
-        count.textContent =
-            `↗ ${Number.isFinite(borrowCount) ? borrowCount : 0} borrows`;
+        if (book.copies_total !== undefined) {
+            const copies = document.createElement("p");
+            copies.textContent = `Total Copies: ${book.copies_total ?? "N/A"}`;
+            card.appendChild(copies);
+        }
 
-        card.append(icon, title, author, count);
+        if (showBorrows) {
+            const borrows = document.createElement("span");
+            borrows.className = "borrow-count";
+            borrows.textContent = `${Number(book.borrow_count) || 0} borrows`;
+            card.appendChild(borrows);
+        }
 
-        booksContainer.appendChild(card);
+        container.appendChild(card);
     });
 }
 
-// Refresh button
-refreshBtn.addEventListener("click", fetchBooks);
+// Load dashboard
+async function loadDashboard() {
+    refreshBtn.disabled = true;
+    status.textContent = "Connecting...";
 
-// Initial API call
-fetchBooks();
+    const results = await Promise.allSettled([
+        fetchAllBooks(),
+        fetchPopularBooks()
+    ]);
+
+    const failed = results.some(result => result.status === "rejected");
+
+    status.textContent = failed
+        ? "● Connection issue"
+        : "● Connected";
+
+    refreshBtn.disabled = false;
+}
+
+refreshBtn.addEventListener("click", loadDashboard);
+
+// Initial load
+loadDashboard();

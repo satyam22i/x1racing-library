@@ -18,30 +18,34 @@
 
         <section class="hero">
             <p class="eyebrow">YOUR DIGITAL LIBRARY</p>
-            <h1>Discover Popular Books</h1>
-            <p>Explore the books readers are borrowing the most.</p>
+            <h1>Library Dashboard</h1>
+            <p>Explore books and discover what readers love.</p>
         </section>
 
         <section class="section-heading">
             <div>
                 <h2>Popular Books</h2>
-                <p>Books ranked by borrowing activity</p>
+                <p>Top 3 books by borrowing activity</p>
             </div>
-
-            <button id="refreshBtn">↻ Refresh</button>
+            <button id="refreshBtn">Refresh</button>
         </section>
 
-        <div id="loading" class="message">
-            Loading books...
-        </div>
+        <div id="popularLoading" class="message">Loading popular books...</div>
+        <div id="popularError" class="error hidden"></div>
+        <section id="popularContainer" class="books-grid"></section>
 
-        <div id="error" class="error hidden"></div>
+        <section class="section-heading" style="margin-top:40px">
+            <div>
+                <h2>All Books</h2>
+                <p>Complete library catalogue</p>
+            </div>
+        </section>
 
-        <section id="booksContainer" class="books-grid"></section>
+        <div id="allLoading" class="message">Loading all books...</div>
+        <div id="allError" class="error hidden"></div>
+        <section id="allBooksContainer" class="books-grid"></section>
 
-        <footer>
-            Powered by Supabase Edge Functions
-        </footer>
+        <footer>Powered by Supabase</footer>
 
     </main>
 
